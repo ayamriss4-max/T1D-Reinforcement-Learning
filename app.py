@@ -101,7 +101,7 @@ if sac_rows:
 
     s1, s2, s3 = st.columns(3)
     s1.metric("Arrets precoces (sac_residual)", f"{term_count} / {len(sac_rows)}")
-    s2.metric("Duree (steps)", f"{min_steps} - {max_steps}")
+    s2.metric("Min - Max (steps)", f"{min_steps} - {max_steps}")
     s3.metric("TBR moyen (sac_residual)", f"{mean_tbr:.2f} %")
 
     st.write(
