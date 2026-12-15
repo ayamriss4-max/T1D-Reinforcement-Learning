@@ -13,8 +13,7 @@ scipy>=1.11
 # simglucose n'est pas toujours publié dans une version à jour sur PyPI.
 # Si `pip install simglucose` échoue, installer la version épinglée depuis le
 # dépôt officiel (MIT) et **consigner le commit** dans le README de reproductibilité.
-simglucose>=0.3.0
-
+simglucose<=0.2.11
 # --- apprentissage par renforcement ---------------------------------------
 gymnasium>=1.0
 stable-baselines3>=2.3
