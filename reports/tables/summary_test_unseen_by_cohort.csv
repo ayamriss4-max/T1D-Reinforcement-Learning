@@ -1,0 +1,10 @@
+cohort,controller,steps,tir_70_180_pct,tbr_lt70_pct,tar_gt180_pct,reward_sum
+adolescent,basal_bolus,147.67,71.0,13.02,15.98,-1033.4
+adolescent,pid,16.67,42.92,22.14,34.94,-439.16
+adolescent,sac_residual,107.67,60.81,25.07,14.11,-1117.49
+adult,basal_bolus,288.0,78.01,0.0,21.99,-1684.23
+adult,pid,145.33,87.91,4.64,7.45,-538.53
+adult,sac_residual,219.0,70.69,6.37,22.94,-1318.39
+child,basal_bolus,16.67,28.32,16.25,55.42,-541.53
+child,pid,13.67,34.52,19.92,45.56,-421.43
+child,sac_residual,14.0,39.29,19.64,41.07,-390.34
