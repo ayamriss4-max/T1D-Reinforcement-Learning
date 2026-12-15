@@ -4,6 +4,9 @@
 # protocole expérimental, puis à ne plus modifier avant la soutenance.
 # ---------------------------------------------------------------------------
 
+# --- interface -------------------------------------------------------------
+streamlit>=1.35
+
 # --- socle scientifique ----------------------------------------------------
 numpy>=1.26,<3.0
 pandas>=2.1
@@ -14,6 +17,7 @@ scipy>=1.11
 # Si `pip install simglucose` échoue, installer la version épinglée depuis le
 # dépôt officiel (MIT) et **consigner le commit** dans le README de reproductibilité.
 simglucose<=0.2.11
+
 # --- apprentissage par renforcement ---------------------------------------
 gymnasium>=1.0
 stable-baselines3>=2.3
