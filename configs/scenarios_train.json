@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "description": "Familles de perturbations utilisées pour l'augmentation d'entraînement (Lot 2 / Lot 5). Ces valeurs sont échantillonnées à chaque épisode ; elles ne doivent JAMAIS être utilisées pour mesurer la généralisation — pour cela, voir configs/scenarios_test.json.",
+  "role": "train",
+  "sampling": {
+    "function": "src.mdp.scenarios.sample_training_scenario",
+    "deterministic_for_episode_seed": true,
+    "families": [
+      { "kind": "shift_min", "probability": 0.30, "values_min": [-60, 30], "targets": "repas non obligatoirement le petit-déjeuner", "note": "décalage horaire, cohérent avec l'ordre de grandeur ±1 h du cahier des charges" },
+      { "kind": "carbs_scale", "probability": 0.50, "values_min": [0.7, 1.5], "targets": "all", "note": "variation de glucides, ordre de grandeur ±30 % à +50 %" },
+      { "kind": "skip_meal", "probability": 0.20, "targets": "un repas parmi lunch/snack/dinner", "note": "repas sauté : jamais le petit-déjeuner, pour ne pas dégrader systématiquement le premier épisode" },
+      { "kind": "add_unannounced_snack", "probability": 0.30, "time_min_min": [600, 1320], "carbs_g_min": [10, 40], "note": "collation non annoncée : invisible pour l'agent en mode announced_only" },
+      { "kind": "count_error", "probability": 0.30, "values_min": [0.7, 1.3], "note": "erreur de comptage : le patient déclare 70 % à 130 % des glucides réels" }
+    ]
+  },
+  "guardrails": [
+    "Les familles ci-dessus sont distinctes des valeurs figées de configs/scenarios_test.json : un scénario de test n'est jamais échantillé pendant l'entraînement.",
+    "Toute nouvelle famille ajoutée ici doit l'être aussi au niveau de l'encadrant avant d'être utilisée dans une campagne publiable."
+  ]
+}

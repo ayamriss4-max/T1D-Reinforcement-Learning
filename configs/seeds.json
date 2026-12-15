@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "description": "Graines fixées pour toute reproductibilité (Lot 0). Une campagne d'entraînement = une graine du bloc training_seeds.",
+  "training_seeds": [1001, 1002, 1003, 1004, 1005],
+  "tuning_seeds": [777],
+  "evaluation_seeds": [4242],
+  "bootstrap_seed": 2026,
+  "rules": [
+    "Une graine pilote le backend simglucose, l'aléa Gymnasium et le générateur PyTorch (python / numpy / torch). Tous sont appelés avec la même graine.",
+    "Une courbe d'apprentissage affiche la moyenne et l'écart-type des training_seeds : jamais une seule graine.",
+    "Le réglage Optuna utilise exclusivement tuning_seeds sur les patients d'entraînement, puis est gelé avant le premier appel aux patients non vus.",
+    "Les graines d'évaluation (bootstrap, Wilcoxon) sont distinctes des graines d'entraînement pour éviter tout entrelacement de tirages."
+  ],
+  "note": "Ces valeurs sont des hypothèses de travail ; elles doivent être figées ici avant la première campagne et signalées dans le README de reproductibilité (Lot 10)."
+}

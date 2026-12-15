@@ -1,0 +1,73 @@
+{
+  "version": "1.0",
+  "description": "Jeu de test FIGÉ des scénarios de repas (Lot 2). Ces scénarios servent à mesurer la généralisation (Lot 8) et ne doivent jamais être rejoués pendant l'entraînement, le réglage Optuna, ni le choix de checkpoint.",
+  "role": "test",
+  "rules": [
+    "Ce fichier est gelé : toute modification après le premier résultat publié invalide la mesure.",
+    "Chaque scénario est construit déterministiquement à partir du calendrier nominal (src.mdp.scenarios.ScenarioSpec.build).",
+    "Le découpage des patients (configs/split_patients.json) s'applique par-dessus : un scénario de test est évalué sur les patients jamais vus."
+  ],
+  "scenarios": [
+    {
+      "name": "nominal",
+      "role": "test",
+      "perturbations": [],
+      "description": "Journée de référence sans perturbation : petit-déjeuner 45 g à 07:00, déjeuner 70 g à 12:30, collation 20 g à 16:00, dîner 60 g à 19:00, tous annoncés."
+    },
+    {
+      "name": "breakfast_minus_60",
+      "role": "test",
+      "perturbations": [{ "kind": "shift_min", "value": -60, "target": "breakfast" }],
+      "description": "Petit-déjeuner décalé d'une heure en avance (06:00)."
+    },
+    {
+      "name": "dinner_plus_60",
+      "role": "test",
+      "perturbations": [{ "kind": "shift_min", "value": 60, "target": "dinner" }],
+      "description": "Dîner décalé d'une heure en retard (20:00)."
+    },
+    {
+      "name": "lunch_carbs_minus_40",
+      "role": "test",
+      "perturbations": [{ "kind": "carbs_scale", "value": 0.6, "target": "lunch" }],
+      "description": "Déjeuner sous-estimé de 40 % : 42 g réels au lieu de 70 g."
+    },
+    {
+      "name": "all_carbs_plus_35",
+      "role": "test",
+      "perturbations": [{ "kind": "carbs_scale", "value": 1.35, "target": "all" }],
+      "description": "Journée à +35 % de glucides (263 g au lieu de 195 g)."
+    },
+    {
+      "name": "skip_lunch",
+      "role": "test",
+      "perturbations": [{ "kind": "skip_meal", "target": "lunch" }],
+      "description": "Déjeuner sauté : test du comportement entre le petit-déjeuner et le dîner."
+    },
+    {
+      "name": "unannounced_snack_14h",
+      "role": "test",
+      "perturbations": [
+        { "kind": "add_unannounced_snack", "value": 840, "carbs_g": 35 }
+      ],
+      "description": "Collation de 35 g à 14:00, non annoncée : invisible en mode announced_only."
+    },
+    {
+      "name": "breakfast_undercounted_70",
+      "role": "test",
+      "perturbations": [{ "kind": "count_error", "value": 0.7, "target": "breakfast" }],
+      "description": "Erreur de comptage : 45 g réels, 31.5 g déclarés (sous-estimation de 30 %)."
+    },
+    {
+      "name": "hard_day",
+      "role": "test",
+      "perturbations": [
+        { "kind": "shift_min", "value": -60, "target": "breakfast" },
+        { "kind": "carbs_scale", "value": 1.35, "target": "all" },
+        { "kind": "add_unannounced_snack", "value": 840, "carbs_g": 35 },
+        { "kind": "count_error", "value": 0.7, "target": "dinner" }
+      ],
+      "description": "Journée difficile cumulée : décalage, +35 % de glucides, collation cachée et dîner sous-compté. Sert de test de stress, pas de mesure individuelle."
+    }
+  ]
+}

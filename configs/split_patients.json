@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "description": "Découpage train / test des 30 patients virtuels, sans fuite de données (Lot 0).",
+  "cohorts": {
+    "adult": ["adult#001", "adult#002", "adult#003", "adult#004", "adult#005", "adult#006", "adult#007", "adult#008", "adult#009", "adult#010"],
+    "adolescent": ["adolescent#001", "adolescent#002", "adolescent#003", "adolescent#004", "adolescent#005", "adolescent#006", "adolescent#007", "adolescent#008", "adolescent#009", "adolescent#010"],
+    "child": ["child#001", "child#002", "child#003", "child#004", "child#005", "child#006", "child#007", "child#008", "child#009", "child#010"]
+  },
+  "train": [
+    "adult#001", "adult#002", "adult#003", "adult#004", "adult#005", "adult#006", "adult#007",
+    "adolescent#001", "adolescent#002", "adolescent#003", "adolescent#004", "adolescent#005", "adolescent#006", "adolescent#007",
+    "child#001", "child#002", "child#003", "child#004", "child#005", "child#006", "child#007"
+  ],
+  "test_unseen": [
+    "adult#008", "adult#009", "adult#010",
+    "adolescent#008", "adolescent#009", "adolescent#010",
+    "child#008", "child#009", "child#010"
+  ],
+  "policy": {
+    "ratio": "7 patients en entraînement / 3 patients jamais vus, par cohorte",
+    "rule": [
+      "Aucun patient du jeu de test n'est utilisé pour l'entraînement, l'Optuna de réglage hyper-paramétrique, ni le choix de l'époch de checkpoint.",
+      "Les patients du jeu d'entraînement servent aussi à l'évaluation 'patients vus' (Lot 8), mais uniquement sur des scénarios perturbés différents de ceux d'entraînement.",
+      "Les scénarios perturbés du jeu de test sont figés dans configs/scenarios_test.json et ne sont jamais rejoués pendant l'entraînement."
+    ],
+    "rationale": "Répartition stratifiée : 3 adultes, 3 adolescents, 3 enfants jamais vus permet de mesurer la généralisation inter-cohorte sans vider aucune cohorte d'entraînement."
+  },
+  "checks": [
+    "test_train_test_disjoint",
+    "test_all_30_patients_covered_exactly_once",
+    "test_each_cohort_has_3_unseen_patients"
+  ],
+  "notes": [
+    "Les noms de patients suivent la convention simglucose 'adult#001', 'adolescent#001', 'child#001'. À vérifier sur la version installée au premier pytest (point 2 des points d'intégration du wrapper).",
+    "Ce découpage est un choix de conception : il doit être validé par l'encadrant avant toute campagne, puis gelé (toute modification invalide toutes les courbes d'apprentissage existantes)."
+  ]
+}

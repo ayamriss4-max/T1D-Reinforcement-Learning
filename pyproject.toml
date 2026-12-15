@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "t1d-rl"
+version = "0.1.0"
+description = "Contrôle glycémique du diabète de type 1 par apprentissage par renforcement (in silico, simglucose)"
+requires-python = ">=3.10"
+license = { text = "Projet académique — usage pédagogique" }
+dependencies = [
+  "numpy>=1.26,<3.0",
+  "pandas>=2.1",
+  "scipy>=1.11",
+  "gymnasium>=1.0",
+  "stable-baselines3>=2.3",
+  "sb3-contrib>=2.3",
+  "torch>=2.2",
+  "optuna>=3.6",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0"]
+sim = ["simglucose>=0.3.0"]
+
+[tool.setuptools]
+packages = ["src", "src.env", "src.mdp", "src.controllers", "src.agents", "src.safety", "src.metrics", "src.experiments"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "slow: tests d'intégration longs (simglucose, 30 patients)",
+  "integration: nécessite simglucose installé",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

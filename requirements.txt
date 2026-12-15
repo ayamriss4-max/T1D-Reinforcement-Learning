@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+# Environnement de référence du projet T1D-RL.
+# Versions minimales, à épingler précisément (pip freeze) au moment du gel du
+# protocole expérimental, puis à ne plus modifier avant la soutenance.
+# ---------------------------------------------------------------------------
+
+# --- socle scientifique ----------------------------------------------------
+numpy>=1.26,<3.0
+pandas>=2.1
+scipy>=1.11
+
+# --- simulateur (licence MIT) ---------------------------------------------
+# simglucose n'est pas toujours publié dans une version à jour sur PyPI.
+# Si `pip install simglucose` échoue, installer la version épinglée depuis le
+# dépôt officiel (MIT) et **consigner le commit** dans le README de reproductibilité.
+simglucose>=0.3.0
+
+# --- apprentissage par renforcement ---------------------------------------
+gymnasium>=1.0
+stable-baselines3>=2.3
+sb3-contrib>=2.3          # RecurrentPPO (PPO-LSTM, Lot 5)
+torch>=2.2
+
+# --- réglage d'hyperparamètres et figures ---------------------------------
+optuna>=3.6
+matplotlib>=3.8
+
+# --- tests ----------------------------------------------------------------
+pytest>=8.0
+pytest-cov>=5.0

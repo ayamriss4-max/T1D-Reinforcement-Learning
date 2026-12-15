@@ -1,0 +1,87 @@
+{
+  "version": "1.0",
+  "description": "Paramètres des contrôleurs de référence par cohorte (Lot 3).",
+  "warning": "VALEURS DE DÉPART NON RÉGLÉES. Elles doivent être réglées sur les seuls patients d'entraînement (scripts/tune_baselines.py), puis gelées avant toute évaluation sur les patients non vus. Les publier sans réglage reviendrait à offrir un avantage artificiel aux agents RL — ou l'inverse.",
+  "units": {
+    "basal_u_per_h": "U/h",
+    "icr_g_per_u": "g de glucides couverts par 1 U",
+    "isf_mgdl_per_u": "mg/dL de baisse attendue par 1 U",
+    "kp": "U par mg/dL",
+    "ki": "U par (mg/dL · pas de 5 min)",
+    "kd": "U par (mg/dL · pas de 5 min)",
+    "target_mgdl": "mg/dL"
+  },
+  "cohorts": {
+    "adult": {
+      "basal_bolus": {
+        "basal_u_per_h": 1.0,
+        "icr_g_per_u": 10.0,
+        "isf_mgdl_per_u": 50.0,
+        "target_mgdl": 110.0,
+        "hypo_guard_mgdl": 90.0,
+        "bolus_duration_min": 30.0,
+        "correction_duration_min": 30.0,
+        "max_dose_u_per_step": 3.0
+      },
+      "pid": {
+        "kp": 0.003999096048258779,
+        "ki": 0.00016278934560892588,
+        "kd": 0.02001487102975244,
+        "target_mgdl": 115.0,
+        "integral_limit_u": 0.5,
+        "max_dose_u_per_step": 3.0,
+        "basal_feedforward_u_per_h": 1.0
+      }
+    },
+    "adolescent": {
+      "basal_bolus": {
+        "basal_u_per_h": 1.2,
+        "icr_g_per_u": 8.0,
+        "isf_mgdl_per_u": 40.0,
+        "target_mgdl": 110.0,
+        "hypo_guard_mgdl": 90.0,
+        "bolus_duration_min": 30.0,
+        "correction_duration_min": 30.0,
+        "max_dose_u_per_step": 3.0
+      },
+      "pid": {
+        "kp": 0.0035,
+        "ki": 0.00025,
+        "kd": 0.025,
+        "target_mgdl": 115.0,
+        "integral_limit_u": 0.6,
+        "max_dose_u_per_step": 3.0,
+        "basal_feedforward_u_per_h": 1.2
+      }
+    },
+    "child": {
+      "basal_bolus": {
+        "basal_u_per_h": 0.6,
+        "icr_g_per_u": 15.0,
+        "isf_mgdl_per_u": 80.0,
+        "target_mgdl": 110.0,
+        "hypo_guard_mgdl": 90.0,
+        "bolus_duration_min": 30.0,
+        "correction_duration_min": 30.0,
+        "max_dose_u_per_step": 2.0
+      },
+      "pid": {
+        "kp": 0.002,
+        "ki": 0.00015,
+        "kd": 0.015,
+        "target_mgdl": 115.0,
+        "integral_limit_u": 0.3,
+        "max_dose_u_per_step": 2.0,
+        "basal_feedforward_u_per_h": 0.6
+      }
+    }
+  },
+  "ranges_to_tune_on_train_set": {
+    "basal_u_per_h": [0.5, 2.0],
+    "icr_g_per_u": [5.0, 20.0],
+    "isf_mgdl_per_u": [30.0, 100.0],
+    "kp": [0.0, 0.01],
+    "ki": [0.0, 0.001],
+    "kd": [0.0, 0.05]
+  }
+}

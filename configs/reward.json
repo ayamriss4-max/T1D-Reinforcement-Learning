@@ -1,0 +1,11 @@
+{
+  "hyper_mgdl": 250.0,
+  "mild_hypo_mgdl": 70.0,
+  "severe_hypo_mgdl": 54.0,
+  "w_action": 0.0,
+  "w_hyper": 0.0,
+  "w_mild_hypo": 0.0,
+  "w_risk": 1.0,
+  "w_severe_hypo": 50.0,
+  "w_termination": 100.0
+}
