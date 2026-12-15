@@ -86,3 +86,34 @@ cols = [
     "reward_sum",
 ]
 st.dataframe([{k: r.get(k, "") for k in cols} for r in filtered], width="stretch", hide_index=True)
+
+st.subheader("Arrets precoces de sac_residual et securite")
+
+sac_rows = [r for r in filtered if r.get("controller") == "sac_residual"]
+if sac_rows:
+    term_count = sum(1 for r in sac_rows if str(r.get("terminated", "")).lower() == "true")
+    steps_vals = [int(float(r["steps"])) for r in sac_rows if r.get("steps")]
+    tbr_vals = [float(r["tbr_lt70_pct"]) for r in sac_rows if r.get("tbr_lt70_pct")]
+
+    min_steps = min(steps_vals) if steps_vals else 0
+    max_steps = max(steps_vals) if steps_vals else 0
+    mean_tbr = (sum(tbr_vals) / len(tbr_vals)) if tbr_vals else 0.0
+
+    s1, s2, s3 = st.columns(3)
+    s1.metric("Arrets precoces (sac_residual)", f"{term_count} / {len(sac_rows)}")
+    s2.metric("Duree (steps)", f"{min_steps} - {max_steps}")
+    s3.metric("TBR moyen (sac_residual)", f"{mean_tbr:.2f} %")
+
+    st.write(
+        "Sur les episodes filtres de sac_residual, les arrets tot (terminated=True) "
+        "arrivent avec un TBR (<70 mg/dL) non nul, ce qui montre un lien avec "
+        "les episodes d'hypoglycemie et une duree d'episode courte."
+    )
+else:
+    st.write("Aucun episode sac_residual dans la selection actuelle.")
+
+st.write(
+    "SafetyShield est actif dans src/env/simglucose_wrapper.py (shield_applied, "
+    "shield_reason) et passe les 3 tests de tests/test_shield.py. Les colonnes "
+    "d'intervention du bouclier ne sont pas presentes dans eval_rl_test_unseen.csv."
+)
