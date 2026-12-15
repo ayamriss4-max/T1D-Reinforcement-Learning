@@ -10,7 +10,7 @@ FIGS_DIR = ROOT / "reports" / "figures"
 
 st.set_page_config(page_title="T1D RL Benchmark", layout="wide")
 st.title("T1D Glucose Control Benchmark (test_unseen)")
-st.caption("Comparaison de sac_residual face a pid et basal_bolus sur patients non vus.")
+st.caption("Comparaison de sac_residual et ppo_residual face a pid et basal_bolus sur patients non vus.")
 
 summary_path = TABLES_DIR / "summary_test_unseen.csv"
 agg_path = TABLES_DIR / "summary_test_unseen_by_cohort.csv"
@@ -29,38 +29,52 @@ if agg_path.exists():
     with agg_path.open("r", encoding="utf-8", newline="") as f:
         agg_rows = list(csv.DictReader(f))
 
-all_cohorts = sorted({r["cohort"] for r in rows})
-all_ctrls = sorted({r["controller"] for r in rows})
+all_cohorts = sorted({r["cohort"] for r in rows if r.get("cohort")})
+all_ctrls = sorted({r["controller"] for r in rows if r.get("controller")})
 
 with st.sidebar:
     st.header("Filtres")
     cohorts_sel = st.multiselect("Cohortes", options=all_cohorts, default=all_cohorts)
     ctrls_sel = st.multiselect("Controleurs", options=all_ctrls, default=all_ctrls)
     only_terminated = st.checkbox("Episodes termines tot uniquement (terminated=True)", value=False)
+    only_high_risk = st.checkbox("Risque eleve uniquement (LBGI >= 4.5 ou HBGI >= 10)", value=False)
+
+
+def _to_float(val: str | None, default: float = 0.0) -> float:
+    try:
+        return float(val) if val not in (None, "") else default
+    except ValueError:
+        return default
+
 
 filtered = [
     r for r in rows
-    if r["cohort"] in cohorts_sel
-    and r["controller"] in ctrls_sel
+    if r.get("cohort") in cohorts_sel
+    and r.get("controller") in ctrls_sel
     and (not only_terminated or str(r.get("terminated", "")).lower() == "true")
+    and (
+        not only_high_risk
+        or _to_float(r.get("lbgi")) >= 4.5
+        or _to_float(r.get("hbgi")) >= 10.0
+    )
 ]
 
 
 def avg_col(items: list[dict[str, str]], col: str) -> str:
     if not items:
         return "N/A"
-    return f"{sum(float(x[col]) for x in items) / len(items):.2f}"
+    return f"{sum(_to_float(x.get(col)) for x in items) / len(items):.2f}"
 
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Episodes affiches", len(filtered))
 c2.metric("TIR moyen (%)", avg_col(filtered, "tir_70_180_pct"))
-c3.metric("TBR < 70 (%)", avg_col(filtered, "tbr_lt70_pct"))
-c4.metric("Reward moyen", avg_col(filtered, "reward_sum"))
+c3.metric("LBGI moyen", avg_col(filtered, "lbgi"))
+c4.metric("HBGI moyen", avg_col(filtered, "hbgi"))
 
 st.subheader("Moyennes par cohorte et controleur")
 st.dataframe(
-    [r for r in agg_rows if r["cohort"] in cohorts_sel and r["controller"] in ctrls_sel],
+    [r for r in agg_rows if r.get("cohort") in cohorts_sel and r.get("controller") in ctrls_sel],
     width="stretch",
     hide_index=True,
 )
@@ -83,37 +97,44 @@ cols = [
     "tir_70_180_pct",
     "tbr_lt70_pct",
     "tar_gt180_pct",
+    "lbgi",
+    "hbgi",
     "reward_sum",
 ]
 st.dataframe([{k: r.get(k, "") for k in cols} for r in filtered], width="stretch", hide_index=True)
 
-st.subheader("Arrets precoces de sac_residual et securite")
+st.subheader("Analyse des erreurs : arrets precoces et risques LBGI / HBGI")
 
-sac_rows = [r for r in filtered if r.get("controller") == "sac_residual"]
-if sac_rows:
-    term_count = sum(1 for r in sac_rows if str(r.get("terminated", "")).lower() == "true")
-    steps_vals = [int(float(r["steps"])) for r in sac_rows if r.get("steps")]
-    tbr_vals = [float(r["tbr_lt70_pct"]) for r in sac_rows if r.get("tbr_lt70_pct")]
+rl_rows = [r for r in filtered if r.get("controller") in ("sac_residual", "ppo_residual")]
+if rl_rows:
+    term_count = sum(1 for r in rl_rows if str(r.get("terminated", "")).lower() == "true")
+    steps_vals = [int(_to_float(r.get("steps"))) for r in rl_rows if r.get("steps")]
+    tbr_vals = [_to_float(r.get("tbr_lt70_pct")) for r in rl_rows if r.get("tbr_lt70_pct")]
+    lbgi_vals = [_to_float(r.get("lbgi")) for r in rl_rows if r.get("lbgi")]
+    hbgi_vals = [_to_float(r.get("hbgi")) for r in rl_rows if r.get("hbgi")]
 
     min_steps = min(steps_vals) if steps_vals else 0
     max_steps = max(steps_vals) if steps_vals else 0
     mean_tbr = (sum(tbr_vals) / len(tbr_vals)) if tbr_vals else 0.0
+    mean_lbgi = (sum(lbgi_vals) / len(lbgi_vals)) if lbgi_vals else 0.0
+    mean_hbgi = (sum(hbgi_vals) / len(hbgi_vals)) if hbgi_vals else 0.0
 
-    s1, s2, s3 = st.columns(3)
-    s1.metric("Arrets precoces (sac_residual)", f"{term_count} / {len(sac_rows)}")
+    s1, s2, s3, s4 = st.columns(4)
+    s1.metric("Arrets precoces (SAC/PPO)", f"{term_count} / {len(rl_rows)}")
     s2.metric("Min - Max (steps)", f"{min_steps} - {max_steps}")
-    s3.metric("TBR moyen (sac_residual)", f"{mean_tbr:.2f} %")
+    s3.metric("LBGI / TBR moyen", f"{mean_lbgi:.2f} / {mean_tbr:.2f}%")
+    s4.metric("HBGI moyen", f"{mean_hbgi:.2f}")
 
     st.write(
-        "Sur les episodes filtres de sac_residual, les arrets tot (terminated=True) "
-        "arrivent avec un TBR (<70 mg/dL) non nul, ce qui montre un lien avec "
-        "les episodes d'hypoglycemie et une duree d'episode courte."
+        "Sur les episodes filtres des politiques RL (SAC et PPO), les arrets precoces "
+        "(terminated=True) traduisent soit un risque hypoglycemique (TBR < 70 mg/dL, "
+        "LBGI eleve), soit une derive hyperglycemique (TAR > 180 mg/dL, HBGI eleve) "
+        "lorsque la politique est peu entrainee ou peu adaptee a la cohorte."
     )
 else:
-    st.write("Aucun episode sac_residual dans la selection actuelle.")
+    st.write("Aucun episode RL (sac_residual ou ppo_residual) dans la selection actuelle.")
 
 st.write(
     "SafetyShield est actif dans src/env/simglucose_wrapper.py (shield_applied, "
-    "shield_reason) et passe les 3 tests de tests/test_shield.py. Les colonnes "
-    "d'intervention du bouclier ne sont pas presentes dans eval_rl_test_unseen.csv."
+    "shield_reason) et passe les 3 tests de tests/test_shield.py."
 )
